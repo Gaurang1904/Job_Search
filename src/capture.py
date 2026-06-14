@@ -8,7 +8,7 @@ from src.sheet_writer import sync
 
 
 def run(messages, sheet, xlsx_path: str):
-    records = [parse_email(msg) for msg in messages]
+    records = [r for r in (parse_email(msg) for msg in messages) if r is not None]
     new = sync(sheet, records)
     write_xlsx(sheet.get_all_values(), xlsx_path)
     return new

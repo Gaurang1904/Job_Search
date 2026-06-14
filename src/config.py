@@ -19,14 +19,20 @@ _PATH_KEYS = ("xlsx_path", "credentials_path", "token_path")
 
 
 def _build_query(lookback_days: int) -> str:
+    # Targeted at application confirmations / ATS senders. The classifier does the
+    # final filtering; this keeps the candidate set small and relevant so we don't
+    # pull in job alerts, invitations, and marketing from broad `from:` rules.
     senders = (
-        "from:linkedin.com OR from:indeed.com OR from:naukri.com OR "
-        "from:wellfound.com OR from:greenhouse.io OR from:lever.co OR "
-        "from:ashbyhq.com OR from:myworkday.com"
+        "from:indeedapply@indeed.com OR from:match.indeed.com OR "
+        "from:recooty.com OR from:kekamail.com OR from:myworkday.com OR "
+        "from:greenhouse.io OR from:lever.co OR from:ashbyhq.com OR "
+        "from:smartrecruiters.com OR from:zohorecruit.com OR from:freshteam.com"
     )
     subjects = (
-        'subject:applying OR subject:application OR '
-        'subject:"thank you for applying"'
+        'subject:"thank you for applying" OR subject:"thank you for your application" OR '
+        'subject:"application received" OR subject:"application has been" OR '
+        'subject:"your recent job application" OR subject:"complete your application" OR '
+        'subject:"your application was sent" OR subject:"you applied"'
     )
     return f"newer_than:{lookback_days}d ({subjects} OR {senders})"
 

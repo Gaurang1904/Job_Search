@@ -40,7 +40,9 @@ class ApplicationRecord:
         )
 
     def needs_review(self) -> bool:
-        return not self.company.strip() or not self.role.strip()
+        # Role is the essential field. A blank company is common and acceptable
+        # (e.g. Indeed never includes it), so it alone does not warrant review.
+        return not self.role.strip()
 
 
 def with_review_flag(record: ApplicationRecord) -> ApplicationRecord:

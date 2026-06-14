@@ -18,7 +18,7 @@ class FakeMessages:
     def __init__(self, raw_by_id):
         self._raw_by_id = raw_by_id
 
-    def list(self, userId, q, maxResults):
+    def list(self, userId, q, maxResults, pageToken=None):
         return _Execute({"messages": [{"id": i} for i in self._raw_by_id]})
 
     def get(self, userId, id, format):

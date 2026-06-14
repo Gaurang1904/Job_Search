@@ -24,11 +24,15 @@ def test_dedupe_key_falls_back_to_company_role_date():
     assert rec.dedupe_key() == "crd:acme|eng|2026-06-13"
 
 
-def test_with_review_flag_set_when_company_or_role_missing():
+def test_with_review_flag_set_when_role_missing():
     no_role = with_review_flag(ApplicationRecord(date_applied="2026-06-13", company="Acme"))
-    no_company = with_review_flag(ApplicationRecord(date_applied="2026-06-13", role="Eng"))
     assert no_role.review == REVIEW_FLAG
-    assert no_company.review == REVIEW_FLAG
+
+
+def test_with_review_flag_blank_when_company_missing_but_role_present():
+    # Blank company is normal (e.g. Indeed); only a missing role warrants review.
+    no_company = with_review_flag(ApplicationRecord(date_applied="2026-06-13", role="Eng"))
+    assert no_company.review == ""
 
 
 def test_with_review_flag_blank_when_complete():
