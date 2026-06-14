@@ -1,0 +1,14 @@
+# Google Sheet to write to. Paste the ID from the sheet URL:
+# https://docs.google.com/spreadsheets/d/<THIS_PART>/edit
+sheet_id: ""
+worksheet_name: "Applications"
+
+# Local Excel mirror (relative to project root)
+xlsx_path: "applications.xlsx"
+
+# Google OAuth files (relative to project root)
+credentials_path: "credentials.json"
+token_path: "token.json"
+
+# How far back each run searches Gmail. 2 days gives safe overlap for a 6h cadence.
+lookback_days: 2

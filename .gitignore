@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+credentials.json
+token.json
+applications.xlsx
+config.local.yaml
+.pytest_cache/
