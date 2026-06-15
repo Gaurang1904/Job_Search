@@ -37,7 +37,9 @@ _ROLE = r"[A-Z0-9][\w&.,'\-/() ]+?"
 ROLE_COMPANY_PATTERNS = [
     re.compile(
         r"appl(?:ied|ying|ication)\s+(?:to|for)\s+(?:the\s+)?"
-        rf"(?P<role>.+?)\s+(?:position\s+)?at\s+(?P<company>{_COMPANY})"
+        # role is bounded: no sentence punctuation, reasonable length — keeps prose
+        # like "...applying to join X ... at the end of it" from matching.
+        rf"(?P<role>[^.!?\n]{{2,60}}?)\s+(?:position\s+)?at\s+(?P<company>{_COMPANY})"
         r"(?:\s+(?:has|was|on)\b|[.!]|$)",
         re.I,
     ),

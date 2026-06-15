@@ -94,3 +94,11 @@ def test_parse_outcome_interview(eml):
 
 def test_parse_outcome_none_for_application(eml):
     assert parse_outcome(eml("real_indeed_apply.eml")) is None
+
+
+def test_prose_body_does_not_produce_garbage_company(eml):
+    # "...applying to join Nagarro ... at the end of it" must NOT yield
+    # company "the end of it"; it falls back to the sender name "Nagarro".
+    rec = parse_email(eml("real_nagarro.eml"))
+    assert rec.company == "Nagarro"
+    assert "end of it" not in rec.role.lower()
