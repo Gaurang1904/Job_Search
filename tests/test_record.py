@@ -9,7 +9,7 @@ def test_to_row_matches_column_order():
     )
     assert rec.to_row() == [
         "2026-06-13", "Acme", "Engineer", "LinkedIn", "$100k",
-        "123", "http://x", "Applied", "", "",
+        "123", "Applied", "", "", "http://x",
     ]
     assert len(rec.to_row()) == len(COLUMNS)
 
