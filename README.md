@@ -32,13 +32,26 @@ A browser opens - approve access. This creates `token.json` (cached, no more log
 3. Paste it into `config.yaml` under `sheet_id`.
 
 ### 5. Schedule capture every 6 hours
-Run this from the project root so `%CD%` resolves correctly:
+Register a Windows scheduled task that runs silently (via `pythonw`) at 00:00,
+06:00, 12:00, and 18:00. Run from the project root:
 ```powershell
-schtasks /Create /TN "JobTracker" /SC HOURLY /MO 6 /ST 08:00 ^
-  /TR "\"%CD%\.venv\Scripts\python.exe\" -m src.capture"
+$exe = "$PWD\.venv\Scripts\pythonw.exe"
+$action = New-ScheduledTaskAction -Execute $exe -Argument "-m src.capture" -WorkingDirectory "$PWD"
+$triggers = @(
+  New-ScheduledTaskTrigger -Daily -At 6:00AM
+  New-ScheduledTaskTrigger -Daily -At 12:00PM
+  New-ScheduledTaskTrigger -Daily -At 6:00PM
+  New-ScheduledTaskTrigger -Daily -At 12:00AM
+)
+$settings = New-ScheduledTaskSettingsSet -StartWhenAvailable
+Register-ScheduledTask -TaskName "JobTracker" -Action $action -Trigger $triggers -Settings $settings -Force
 ```
-All paths in the code resolve relative to the project, so the task does not depend
-on a working directory.
+`-WorkingDirectory` is required so `-m src.capture` can import the `src` package.
+The task runs only while you're logged in.
+
+- **Run it now (test):** `Start-ScheduledTask -TaskName "JobTracker"`
+- **Check last result:** `Get-ScheduledTaskInfo -TaskName "JobTracker"` (LastTaskResult 0 = ok)
+- **Remove it:** `Unregister-ScheduledTask -TaskName "JobTracker" -Confirm:$false`
 
 ## Usage
 - **Automatic:** runs every 6 hours; nothing to do.
