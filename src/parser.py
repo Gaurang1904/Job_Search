@@ -31,7 +31,9 @@ class Outcome:
 _JOB_BOARDS = {"LinkedIn", "Indeed", "Naukri", "Wellfound"}
 
 _COMPANY = r"[A-Z0-9][\w&.,'\- ]+?"
-_ROLE = r"[A-Z0-9][\w&.,'\-/() ]+?"
+# Role: starts alnum, no sentence punctuation, bounded length — so prose bodies
+# ("...applying to join X and are excited that...") can't be captured as a role.
+_ROLE = r"[A-Z0-9][^.!?\n]{1,55}?"
 
 # Generic "role at company" found in either subject or body.
 ROLE_COMPANY_PATTERNS = [
