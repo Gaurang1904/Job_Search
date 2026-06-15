@@ -1,18 +1,29 @@
 from __future__ import annotations
 
 import re
+from dataclasses import dataclass
 from datetime import date
 from email.header import decode_header, make_header
 from email.message import Message
 from email.utils import parsedate_to_datetime
 
-from src.classifier import classify
+from src.classifier import classify, detect_outcome
 from src.platforms import (
     company_from_display_name,
     company_from_sender,
     platform_from_sender,
 )
 from src.record import ApplicationRecord, with_review_flag
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """A follow-up result (Rejected/Interview/Offer) to match onto an existing row."""
+
+    company: str
+    role: str
+    status: str
+    date_applied: str
 
 # True job boards: the sender display name is the board, not the employer, so we
 # never use it as the company. ATS platforms (Workday/Greenhouse/Lever/Ashby) are
@@ -207,3 +218,37 @@ def parse_email(msg: Message) -> ApplicationRecord | None:
         source="Email",
     )
     return with_review_flag(record)
+
+
+def parse_outcome(msg: Message) -> Outcome | None:
+    """Detect a follow-up outcome email (rejection/interview/offer).
+
+    Returns an Outcome with the company/role to match against an existing row, or
+    None if the email is not an outcome. Company is required for matching, so an
+    outcome with no derivable company still returns (it is dropped later at match
+    time) — callers decide what to do with an empty company.
+    """
+    subject = decoded_subject(msg)
+    sender = msg.get("From", "") or ""
+    body = get_body_text(msg)
+
+    status = detect_outcome(subject, body)
+    if status is None:
+        return None
+
+    role, company = extract_role_company(subject)
+    if not company:
+        b_role, b_company = extract_role_company(body)
+        role = role or b_role
+        company = company or b_company
+
+    platform = platform_from_sender(sender)
+    if not company and platform not in _JOB_BOARDS:
+        company = company_from_display_name(sender) or company_from_sender(sender)
+
+    return Outcome(
+        company=company.strip(),
+        role=role.strip(),
+        status=status,
+        date_applied=parse_date_applied(msg),
+    )

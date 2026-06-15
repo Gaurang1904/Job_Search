@@ -2,16 +2,32 @@ from __future__ import annotations
 
 import sys
 
-from src.parser import parse_email
+from src.parser import parse_email, parse_outcome
 from src.excel_export import write_xlsx
-from src.sheet_writer import sync
+from src.sheet_writer import apply_outcomes, sync
 
 
 def run(messages, sheet, xlsx_path: str):
-    records = [r for r in (parse_email(msg) for msg in messages) if r is not None]
-    new = sync(sheet, records)
+    """Process a batch of emails. Returns (new_records, updated_count).
+
+    Application confirmations are appended (deduped); follow-up outcome emails
+    (rejection/interview/offer) update the Status of the matching existing row.
+    """
+    applications = []
+    outcomes = []
+    for msg in messages:
+        record = parse_email(msg)
+        if record is not None:
+            applications.append(record)
+            continue
+        outcome = parse_outcome(msg)
+        if outcome is not None:
+            outcomes.append(outcome)
+
+    new = sync(sheet, applications)
+    updated = apply_outcomes(sheet, outcomes)
     write_xlsx(sheet.get_all_values(), xlsx_path)
-    return new
+    return new, updated
 
 
 def main() -> int:
@@ -28,11 +44,11 @@ def main() -> int:
         gmail, sheets = build_services(config)
         messages = fetch_messages(gmail, config["gmail_query"])
         sheet = GoogleSheet(sheets, config["sheet_id"], config["worksheet_name"])
-        new = run(messages, sheet, config["xlsx_path"])
+        new, updated = run(messages, sheet, config["xlsx_path"])
     except Exception as exc:  # noqa: BLE001 - top-level guard for scheduled run
         print(f"ERROR during capture: {exc}", file=sys.stderr)
         return 1
-    print(f"Capture complete. Added {len(new)} new application(s).")
+    print(f"Capture complete. Added {len(new)} new, updated {updated} status(es).")
     return 0
 
 

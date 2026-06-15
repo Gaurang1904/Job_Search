@@ -1,5 +1,14 @@
+from src.parser import Outcome
 from src.record import ApplicationRecord, COLUMNS
-from src.sheet_writer import filter_new, row_to_key, sync
+from src.sheet_writer import apply_outcomes, filter_new, find_match_row, row_to_key, sync
+
+_STATUS_IDX = COLUMNS.index("Status")
+
+
+def _row(company, role, status, date="2026-06-13"):
+    return ApplicationRecord(
+        date_applied=date, company=company, role=role, status=status
+    ).to_row()
 
 
 def _rec(**kw):
@@ -41,3 +50,47 @@ def test_sync_skips_duplicates_against_existing_rows(fake_sheet):
     new = sync(sheet, [_rec(company="Acme", role="Eng", job_id="J1")])
     assert new == []
     assert len(sheet.get_all_values()) == 2  # nothing appended
+
+
+def test_find_match_row_by_company_only():
+    values = [COLUMNS, _row("Optimspace", "Web Developer Intern", "Applied")]
+    outcome = Outcome(company="Optimspace", role="", status="Rejected", date_applied="2026-06-15")
+    assert find_match_row(values, outcome) == 2
+
+
+def test_find_match_prefers_latest_open_row():
+    values = [
+        COLUMNS,
+        _row("Acme", "Engineer", "Applied", date="2026-06-10"),
+        _row("Acme", "Engineer", "Applied", date="2026-06-14"),
+    ]
+    outcome = Outcome(company="Acme", role="Engineer", status="Offer", date_applied="2026-06-15")
+    assert find_match_row(values, outcome) == 3  # the later one
+
+
+def test_find_match_skips_already_resolved_rows():
+    values = [COLUMNS, _row("Acme", "Eng", "Rejected")]
+    outcome = Outcome(company="Acme", role="", status="Offer", date_applied="2026-06-15")
+    assert find_match_row(values, outcome) is None
+
+
+def test_find_match_requires_company():
+    outcome = Outcome(company="", role="", status="Rejected", date_applied="2026-06-15")
+    assert find_match_row([COLUMNS], outcome) is None
+
+
+def test_apply_outcomes_updates_matching_status(fake_sheet):
+    sheet = fake_sheet([COLUMNS, _row("Optimspace", "Web Developer Intern", "Applied")])
+    outcome = Outcome(
+        company="Optimspace", role="Web Developer Intern", status="Rejected", date_applied="2026-06-15"
+    )
+    updated = apply_outcomes(sheet, [outcome])
+    assert updated == 1
+    assert sheet.get_all_values()[1][_STATUS_IDX] == "Rejected"
+
+
+def test_apply_outcomes_ignores_unmatched(fake_sheet):
+    sheet = fake_sheet([COLUMNS, _row("Acme", "Eng", "Applied")])
+    outcome = Outcome(company="Globex", role="", status="Rejected", date_applied="2026-06-15")
+    assert apply_outcomes(sheet, [outcome]) == 0
+    assert sheet.get_all_values()[1][_STATUS_IDX] == "Applied"

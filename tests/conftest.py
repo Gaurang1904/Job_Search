@@ -29,6 +29,15 @@ class FakeSheet:
         for row in rows:
             self.values.append([str(c) for c in row])
 
+    def update_status(self, row_number, status):
+        from src.record import COLUMNS
+
+        idx = COLUMNS.index("Status")
+        row = self.values[row_number - 1]
+        while len(row) <= idx:
+            row.append("")
+        row[idx] = status
+
 
 @pytest.fixture
 def fake_sheet():

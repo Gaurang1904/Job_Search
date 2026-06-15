@@ -1,5 +1,5 @@
 """Parser tests against the shapes of the user's real confirmation emails."""
-from src.parser import parse_email
+from src.parser import parse_email, parse_outcome
 from src.platforms import company_from_display_name
 from src.record import REVIEW_FLAG
 
@@ -72,3 +72,25 @@ def test_company_from_display_name_helper():
     assert company_from_display_name("TRU Hiring team <x@kekamail.com>") == "TRU"
     assert company_from_display_name("Optimspace <x@recooty.com>") == "Optimspace"
     assert company_from_display_name("<bare@example.com>") == ""
+
+
+def test_parse_outcome_rejection(eml):
+    outcome = parse_outcome(eml("outcome_rejection.eml"))
+    assert outcome.status == "Rejected"
+    assert outcome.company == "Optimspace"
+
+
+def test_parse_outcome_offer(eml):
+    outcome = parse_outcome(eml("outcome_offer.eml"))
+    assert outcome.status == "Offer"
+    assert outcome.company == "Alight"
+
+
+def test_parse_outcome_interview(eml):
+    outcome = parse_outcome(eml("outcome_interview.eml"))
+    assert outcome.status == "Interview"
+    assert outcome.company == "TRU"
+
+
+def test_parse_outcome_none_for_application(eml):
+    assert parse_outcome(eml("real_indeed_apply.eml")) is None

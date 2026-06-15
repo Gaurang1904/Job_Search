@@ -34,7 +34,15 @@ def _build_query(lookback_days: int) -> str:
         'subject:"your recent job application" OR subject:"complete your application" OR '
         'subject:"your application was sent" OR subject:"you applied"'
     )
-    return f"newer_than:{lookback_days}d ({subjects} OR {senders})"
+    # Follow-up outcome emails (rejection / interview / offer) update an existing
+    # row's Status. Their subjects are vaguer, so cast a slightly wider net here;
+    # the outcome detector + company match keep false positives out.
+    followups = (
+        'subject:"your application" OR subject:"update on your application" OR '
+        'subject:"regarding your application" OR subject:"application status" OR '
+        'subject:"next steps" OR subject:"your candidacy" OR subject:"interview"'
+    )
+    return f"newer_than:{lookback_days}d ({subjects} OR {followups} OR {senders})"
 
 
 def load_config(path=None) -> dict:

@@ -44,3 +44,41 @@ def classify(sender: str, subject: str):
     if "match.indeed.com" in (sender or "").lower() and " @ " in subject:
         return "message", "Message"
     return None
+
+
+# Follow-up outcome emails. These update an existing application's Status rather
+# than creating a row. Order is priority: an offer email may also mention
+# interviews; a rejection may mention "we interviewed many candidates" — so
+# Offer beats Rejected beats Interview.
+_OFFER = re.compile(
+    r"pleased to offer|delighted to offer|offer of employment|job offer|"
+    r"we'?d like to offer you|extend(?:ing)? (?:you )?an offer",
+    re.I,
+)
+_REJECT = re.compile(
+    r"unfortunately|we regret to inform|move forward with other candidates|"
+    r"decided not to (?:proceed|move forward)|will not be (?:moving|progressing|proceeding)|"
+    r"(?:were|have) not been selected|not to move forward|position has been filled|"
+    r"pursue other candidates|not be progressing your application|"
+    r"wish you (?:the best|success|luck) (?:in|with) your",
+    re.I,
+)
+_INTERVIEW = re.compile(
+    r"invite you to (?:an?\s+)?(?:interview|call|conversation)|"
+    r"like to (?:schedule|set up|arrange) (?:an?\s+)?(?:interview|call|time)|"
+    r"would like to interview you|move(?:ing)? forward (?:to|with) (?:an?\s+)?interview|"
+    r"schedule (?:an?\s+)?interview|share your availability|next steps in (?:the|your)",
+    re.I,
+)
+
+
+def detect_outcome(subject: str, body: str):
+    """Return 'Offer' / 'Rejected' / 'Interview' if this is an outcome email, else None."""
+    text = f"{subject or ''}\n{body or ''}"
+    if _OFFER.search(text):
+        return "Offer"
+    if _REJECT.search(text):
+        return "Rejected"
+    if _INTERVIEW.search(text):
+        return "Interview"
+    return None
