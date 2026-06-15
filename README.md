@@ -33,9 +33,10 @@ python -m src.auth
 A browser opens - approve access. This creates `token.json` (cached, no more logins).
 
 ### 4. Create the Google Sheet
-1. Create a blank Google Sheet, rename the first tab to **Applications**.
-2. Copy its ID from the URL: `.../spreadsheets/d/<ID>/edit`.
-3. Paste it into `config.yaml` under `sheet_id`.
+1. Copy the template: `cp config.example.yaml config.yaml` (config.yaml is gitignored).
+2. Create a blank Google Sheet, rename the first tab to **Applications**.
+3. Copy its ID from the URL: `.../spreadsheets/d/<ID>/edit`.
+4. Paste it into `config.yaml` under `sheet_id`.
 
 ### 5. (Optional) Schedule capture every 6 hours
 By default the tracker is **manual** — you run `python -m src.capture` whenever you

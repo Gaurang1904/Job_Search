@@ -5,5 +5,7 @@ venv/
 credentials.json
 token.json
 applications.xlsx
+config.yaml
 config.local.yaml
 .pytest_cache/
+.claude

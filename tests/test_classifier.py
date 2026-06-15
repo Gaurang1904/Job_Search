@@ -26,7 +26,7 @@ def test_noise_is_dropped():
     assert classify("messages-noreply@linkedin.com", "45 profile views") is None
     assert classify("noreply@glassdoor.com", "Staff Application Engineer at ChargePoint and 10 more jobs") is None
     assert classify("invitations@linkedin.com", "Annya accepted your invitation") is None
-    assert classify("x@em.linkedin.com", "Gaurang, thanks for checking us out") is None
+    assert classify("x@em.linkedin.com", "Candidate, thanks for checking us out") is None
 
 
 def test_bulk_takes_priority_over_generic_applied():
