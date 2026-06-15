@@ -92,6 +92,15 @@ def test_parse_outcome_interview(eml):
     assert outcome.company == "TRU"
 
 
+def test_parse_outcome_rejection_hidden_in_html(eml):
+    # LinkedIn stubs text/plain and hides the rejection in the HTML part;
+    # the company comes from the subject ("... at Recro").
+    outcome = parse_outcome(eml("outcome_linkedin_html.eml"))
+    assert outcome.status == "Rejected"
+    assert outcome.company == "Recro"
+    assert outcome.role == "Generative AI Engineer"
+
+
 def test_parse_outcome_none_for_application(eml):
     assert parse_outcome(eml("real_indeed_apply.eml")) is None
 

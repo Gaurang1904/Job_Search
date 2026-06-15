@@ -103,6 +103,26 @@ def get_body_text(msg: Message) -> str:
     return html_fallback
 
 
+def get_full_text(msg: Message) -> str:
+    """All text parts (plain + stripped HTML) joined. Used for outcome detection,
+    where senders like LinkedIn put only a stub in text/plain and the real message
+    (e.g. 'we will not be moving forward') in the HTML part.
+    """
+    parts = msg.walk() if msg.is_multipart() else [msg]
+    chunks = []
+    for part in parts:
+        payload = part.get_payload(decode=True)
+        if payload is None:
+            continue
+        text = payload.decode(part.get_content_charset() or "utf-8", "replace")
+        ctype = part.get_content_type()
+        if ctype == "text/plain":
+            chunks.append(text)
+        elif ctype == "text/html":
+            chunks.append(_strip_html(text))
+    return "\n".join(chunks)
+
+
 def parse_date_applied(msg: Message) -> str:
     raw = msg.get("Date")
     try:
@@ -234,15 +254,15 @@ def parse_outcome(msg: Message) -> Outcome | None:
     """
     subject = decoded_subject(msg)
     sender = msg.get("From", "") or ""
-    body = get_body_text(msg)
+    full_text = get_full_text(msg)
 
-    status = detect_outcome(subject, body)
+    status = detect_outcome(subject, full_text)
     if status is None:
         return None
 
     role, company = extract_role_company(subject)
     if not company:
-        b_role, b_company = extract_role_company(body)
+        b_role, b_company = extract_role_company(full_text)
         role = role or b_role
         company = company or b_company
 
