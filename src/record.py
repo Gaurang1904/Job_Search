@@ -4,7 +4,7 @@ from dataclasses import dataclass, replace
 
 COLUMNS = [
     "Date Applied", "Company", "Role", "Platform", "Salary",
-    "Job ID", "Job URL", "Status", "Source", "Review?", "Notes",
+    "Job ID", "Job URL", "Status", "Review?", "Notes",
 ]
 
 REVIEW_FLAG = "⚠ check"  # warning-sign + " check"
@@ -20,7 +20,6 @@ class ApplicationRecord:
     job_id: str = ""
     job_url: str = ""
     status: str = "Applied"
-    source: str = "Email"
     review: str = ""
     notes: str = ""
 
@@ -28,7 +27,7 @@ class ApplicationRecord:
         return [
             self.date_applied, self.company, self.role, self.platform,
             self.salary, self.job_id, self.job_url, self.status,
-            self.source, self.review, self.notes,
+            self.review, self.notes,
         ]
 
     def dedupe_key(self) -> str:

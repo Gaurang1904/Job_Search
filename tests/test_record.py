@@ -5,11 +5,11 @@ def test_to_row_matches_column_order():
     rec = ApplicationRecord(
         date_applied="2026-06-13", company="Acme", role="Engineer",
         platform="LinkedIn", salary="$100k", job_id="123",
-        job_url="http://x", status="Applied", source="Email",
+        job_url="http://x", status="Applied",
     )
     assert rec.to_row() == [
         "2026-06-13", "Acme", "Engineer", "LinkedIn", "$100k",
-        "123", "http://x", "Applied", "Email", "", "",
+        "123", "http://x", "Applied", "", "",
     ]
     assert len(rec.to_row()) == len(COLUMNS)
 

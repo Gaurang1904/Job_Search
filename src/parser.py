@@ -239,7 +239,6 @@ def parse_email(msg: Message) -> ApplicationRecord | None:
         job_id=job_id,
         job_url=url,
         status=status,
-        source="Email",
     )
     return with_review_flag(record)
 

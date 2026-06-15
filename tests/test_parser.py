@@ -9,7 +9,6 @@ def test_linkedin_rich(eml):
     assert rec.platform == "LinkedIn"
     assert rec.job_id == "3812345678"
     assert rec.date_applied == "2026-06-12"
-    assert rec.source == "Email"
     assert rec.review == ""
 
 

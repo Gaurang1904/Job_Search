@@ -16,7 +16,6 @@ def prompt_record(input_fn=input, today: str | None = None) -> ApplicationRecord
         salary=input_fn("Salary (optional): ").strip(),
         job_id=input_fn("Job ID (optional): ").strip(),
         job_url=input_fn("Job URL (optional): ").strip(),
-        source="Manual",
     )
     return with_review_flag(record)
 

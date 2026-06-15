@@ -16,7 +16,6 @@ def test_prompt_record_builds_manual_record():
     assert rec.salary == "$120k"
     assert rec.job_id == "J7"
     assert rec.job_url == "http://x"
-    assert rec.source == "Manual"
     assert rec.date_applied == "2026-06-13"
     assert rec.review == ""
 
