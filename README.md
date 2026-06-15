@@ -37,9 +37,10 @@ A browser opens - approve access. This creates `token.json` (cached, no more log
 2. Copy its ID from the URL: `.../spreadsheets/d/<ID>/edit`.
 3. Paste it into `config.yaml` under `sheet_id`.
 
-### 5. Schedule capture every 6 hours
-Register a Windows scheduled task that runs silently (via `pythonw`) at 00:00,
-06:00, 12:00, and 18:00. Run from the project root:
+### 5. (Optional) Schedule capture every 6 hours
+By default the tracker is **manual** — you run `python -m src.capture` whenever you
+want. To instead run it automatically, register a Windows scheduled task that runs
+silently (via `pythonw`) at 00:00, 06:00, 12:00, and 18:00, from the project root:
 ```powershell
 $exe = "$PWD\.venv\Scripts\pythonw.exe"
 $action = New-ScheduledTaskAction -Execute $exe -Argument "-m src.capture" -WorkingDirectory "$PWD"
@@ -60,9 +61,9 @@ The task runs only while you're logged in.
 - **Remove it:** `Unregister-ScheduledTask -TaskName "JobTracker" -Confirm:$false`
 
 ## Usage
-- **Automatic:** runs every 6 hours; nothing to do.
-- **Run capture now:** `python -m src.capture`
-- **Log manually:** `python -m src.log`
+- **Check mail now (manual, default):** `python -m src.capture`
+- **Log an application by hand:** `python -m src.log`
+- **Automatic (optional):** set up the scheduled task in step 5 above.
 - **Review:** open the Google Sheet or `applications.xlsx`; fix any flagged rows in the
   `Review?` column; update the `Status` column as applications progress. Capture only
   appends, so your edits are never overwritten.
