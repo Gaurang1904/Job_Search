@@ -10,12 +10,15 @@ _STATUS_IDX = COLUMNS.index("Status")
 _JOB_URL_IDX = COLUMNS.index("Job URL")
 
 
+_LINK_ICON = "🔗"
+
+
 def _as_link(url: str) -> str:
-    """Render a URL as a short clickable 'Open' link instead of a long raw URL."""
+    """Render a URL as a short clickable link icon instead of a long raw URL."""
     url = (url or "").strip()
     if not url:
         return ""
-    return f'=HYPERLINK("{url.replace(chr(34), "%22")}","Open")'
+    return f'=HYPERLINK("{url.replace(chr(34), "%22")}","{_LINK_ICON}")'
 
 
 def _row_for_sheet(record) -> list[str]:

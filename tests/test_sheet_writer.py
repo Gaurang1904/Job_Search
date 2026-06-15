@@ -58,7 +58,7 @@ def test_sync_wraps_job_url_as_hyperlink(fake_sheet):
     sync(sheet, [rec])
     job_url_idx = COLUMNS.index("Job URL")
     cell = sheet.get_all_values()[1][job_url_idx]
-    assert cell == '=HYPERLINK("https://x.co/9","Open")'
+    assert cell == '=HYPERLINK("https://x.co/9","🔗")'
 
 
 def test_sync_leaves_blank_job_url_empty(fake_sheet):
