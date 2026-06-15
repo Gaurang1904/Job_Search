@@ -4,6 +4,12 @@ Automatically logs job applications from Gmail confirmation emails into a Google
 Sheet (source of truth) mirrored to a local `applications.xlsx`. Includes a manual
 CLI logger and flags low-confidence captures with the review marker.
 
+Each email is classified into a **Status**: `Applied`, `Incomplete` (started but not
+submitted), `Message` (employer outreach), or `Applied (bulk)`. Follow-up emails are
+detected too — a rejection / interview / offer updates the **Status** of the matching
+application row (matched by company; rows with no company, e.g. Indeed, can't be
+auto-matched). Job alerts, invitations, and marketing are ignored.
+
 ## One-time setup
 
 ### 1. Install
