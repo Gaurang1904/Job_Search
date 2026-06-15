@@ -7,6 +7,21 @@ _COMPANY_IDX = COLUMNS.index("Company")
 _ROLE_IDX = COLUMNS.index("Role")
 _DATE_IDX = COLUMNS.index("Date Applied")
 _STATUS_IDX = COLUMNS.index("Status")
+_JOB_URL_IDX = COLUMNS.index("Job URL")
+
+
+def _as_link(url: str) -> str:
+    """Render a URL as a short clickable 'Open' link instead of a long raw URL."""
+    url = (url or "").strip()
+    if not url:
+        return ""
+    return f'=HYPERLINK("{url.replace(chr(34), "%22")}","Open")'
+
+
+def _row_for_sheet(record) -> list[str]:
+    row = record.to_row()
+    row[_JOB_URL_IDX] = _as_link(row[_JOB_URL_IDX])
+    return row
 
 # Statuses still "open" — an outcome email may transition these. Already-resolved
 # rows (Rejected/Offer) and user-set ones are left alone.
@@ -47,7 +62,7 @@ def sync(sheet, records) -> list[ApplicationRecord]:
         existing_keys = {row_to_key(row) for row in values[1:]}
     new = filter_new(records, existing_keys)
     if new:
-        sheet.append_rows([r.to_row() for r in new])
+        sheet.append_rows([_row_for_sheet(r) for r in new])
     return new
 
 
@@ -108,11 +123,15 @@ class GoogleSheet:
         self._sheet_id = sheet_id
         self._worksheet = worksheet
 
-    def get_all_values(self):
+    def get_all_values(self, value_render: str = "FORMATTED_VALUE"):
         resp = (
             self._service.spreadsheets()
             .values()
-            .get(spreadsheetId=self._sheet_id, range=self._worksheet)
+            .get(
+                spreadsheetId=self._sheet_id,
+                range=self._worksheet,
+                valueRenderOption=value_render,
+            )
             .execute()
         )
         return resp.get("values", [])

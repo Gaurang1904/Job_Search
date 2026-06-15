@@ -22,7 +22,7 @@ class FakeSheet:
     def __init__(self, values=None):
         self.values = [list(r) for r in (values or [])]
 
-    def get_all_values(self):
+    def get_all_values(self, value_render="FORMATTED_VALUE"):
         return [list(r) for r in self.values]
 
     def append_rows(self, rows):

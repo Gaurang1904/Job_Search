@@ -25,3 +25,20 @@ def test_write_xlsx_empty(tmp_path):
     write_xlsx([], str(out))
     wb = load_workbook(out)
     assert wb.active.max_row == 1  # openpyxl keeps one empty row
+
+
+def test_write_xlsx_renders_hyperlink_formula_as_real_link(tmp_path):
+    values = [
+        ["Company", "Job URL"],
+        ["Acme", '=HYPERLINK("https://jobs.example.com/123","Open")'],
+        ["Globex", ""],
+    ]
+    out = tmp_path / "links.xlsx"
+    write_xlsx(values, str(out))
+
+    wb = load_workbook(out)
+    ws = wb.active
+    link_cell = ws.cell(row=2, column=2)
+    assert link_cell.value == "Open"
+    assert link_cell.hyperlink.target == "https://jobs.example.com/123"
+    assert ws.cell(row=3, column=2).value in (None, "")

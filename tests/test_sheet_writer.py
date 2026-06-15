@@ -52,6 +52,22 @@ def test_sync_skips_duplicates_against_existing_rows(fake_sheet):
     assert len(sheet.get_all_values()) == 2  # nothing appended
 
 
+def test_sync_wraps_job_url_as_hyperlink(fake_sheet):
+    sheet = fake_sheet()
+    rec = _rec(company="Acme", role="Eng", job_id="J1", job_url="https://x.co/9")
+    sync(sheet, [rec])
+    job_url_idx = COLUMNS.index("Job URL")
+    cell = sheet.get_all_values()[1][job_url_idx]
+    assert cell == '=HYPERLINK("https://x.co/9","Open")'
+
+
+def test_sync_leaves_blank_job_url_empty(fake_sheet):
+    sheet = fake_sheet()
+    sync(sheet, [_rec(company="Acme", role="Eng", job_id="J2")])
+    job_url_idx = COLUMNS.index("Job URL")
+    assert sheet.get_all_values()[1][job_url_idx] == ""
+
+
 def test_find_match_row_by_company_only():
     values = [COLUMNS, _row("Optimspace", "Web Developer Intern", "Applied")]
     outcome = Outcome(company="Optimspace", role="", status="Rejected", date_applied="2026-06-15")
